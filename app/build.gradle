@@ -1,0 +1,37 @@
+plugins { id "com.android.application" }
+
+def keystore = System.getenv("COIGUE_KEYSTORE")
+
+android {
+    namespace "cl.mon.coigue"
+    compileSdk 34
+    defaultConfig {
+        applicationId "cl.mon.coigue"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        propia {
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv("COIGUE_PASS")
+                keyAlias "coigue"
+                keyPassword System.getenv("COIGUE_PASS")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Sin firma propia configurada, usa una firma de prueba.
+            signingConfig keystore ? signingConfigs.propia : signingConfigs.debug
+        }
+    }
+    lint { checkReleaseBuilds false }
+}
